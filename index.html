@@ -1,0 +1,55 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="X-UA-Compatible" content="ie=edge" />
+<title>Markmap</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+}
+html {
+  font-family: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+}
+#mindmap {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+.markmap-dark {
+  background: #27272a;
+  color: white;
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.12/dist/style.css">
+</head>
+<body>
+<svg id="mindmap"></svg>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script><script src="https://cdn.jsdelivr.net/npm/markmap-view@0.18.12/dist/browser/index.js"></script><script src="https://cdn.jsdelivr.net/npm/markmap-toolbar@0.18.12/dist/index.js"></script><script>(r => {
+              setTimeout(r);
+            })(function renderToolbar() {
+  const {
+    markmap,
+    mm
+  } = window;
+  const {
+    el
+  } = markmap.Toolbar.create(mm);
+  el.setAttribute('style', 'position:absolute;bottom:20px;right:20px');
+  document.body.append(el);
+})</script><script>((getMarkmap, getOptions, root2, jsonOptions) => {
+              const markmap = getMarkmap();
+              window.mm = markmap.Markmap.create(
+                "svg#mindmap",
+                (getOptions || markmap.deriveOptions)(jsonOptions),
+                root2
+              );
+              if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+                document.documentElement.classList.add("markmap-dark");
+              }
+            })(() => window.markmap,null,{"content":"CWC","children":[{"content":"Architecture","children":[{"content":"\n<p data-lines=\"6,7\"><strong>Mobile app (React Native)</strong></p>","children":[{"content":"Render avatar with <strong>Simli</strong> (WebRTC). Capture mic or text.","children":[],"payload":{"tag":"li","lines":"8,9"}},{"content":"Upload files via <strong>pre-signed S3</strong> URLs.","children":[],"payload":{"tag":"li","lines":"9,10"}},{"content":"Auth with <strong>Amazon Cognito (Hosted UI)</strong>.","children":[],"payload":{"tag":"li","lines":"10,12"}}],"payload":{"tag":"li","lines":"6,12"}},{"content":"\n<p data-lines=\"12,13\"><strong>API layer</strong></p>","children":[{"content":"\n<p data-lines=\"14,15\"><strong>API Gateway (HTTP API)</strong> &#x2192; <strong>Lambda</strong> functions:</p>","children":[{"content":"<code>chat</code> &#x2192; builds prompt from patient context + last turns &#x2192; calls <strong>Bedrock</strong> (Claude family).","children":[],"payload":{"tag":"li","lines":"16,17"}},{"content":"<code>uploadInit</code> &#x2192; returns S3 pre-signed URL.","children":[],"payload":{"tag":"li","lines":"17,18"}},{"content":"<code>profile/consent/sessions</code> &#x2192; CRUD + auditing.","children":[],"payload":{"tag":"li","lines":"18,19"}},{"content":"<code>postCall</code> (async via EventBridge) &#x2192; redact logs, export, analytics.","children":[],"payload":{"tag":"li","lines":"19,21"}}],"payload":{"tag":"li","lines":"14,21"}}],"payload":{"tag":"li","lines":"12,21"}},{"content":"\n<p data-lines=\"21,22\"><strong>Data</strong></p>","children":[{"content":"<strong>DynamoDB (on-demand)</strong>: <code>Patients</code>, <code>Consents</code>, <code>Sessions</code>, <code>Messages</code> (TTL on ephemeral items).","children":[],"payload":{"tag":"li","lines":"23,24"}},{"content":"<strong>S3 Standard</strong>: patient uploads + compliance archives (KMS-encrypted).","children":[],"payload":{"tag":"li","lines":"24,25"}},{"content":"(Optional) <strong>CloudFront</strong> in front of S3 for faster downloads.","children":[],"payload":{"tag":"li","lines":"25,27"}}],"payload":{"tag":"li","lines":"21,27"}},{"content":"\n<p data-lines=\"27,28\"><strong>Security &amp; ops</strong></p>","children":[{"content":"<strong>KMS</strong> encryption, least-privilege IAM, VPC endpoints (as needed).","children":[],"payload":{"tag":"li","lines":"29,30"}},{"content":"<strong>CloudWatch</strong> logs/alarms; optional <strong>X-Ray</strong>.","children":[],"payload":{"tag":"li","lines":"30,31"}},{"content":"<strong>Guardrails/filters</strong> before speaking back via Simli.","children":[],"payload":{"tag":"li","lines":"31,32"}},{"content":"<strong>BAA</strong> with AWS; PHI minimization in logs.","children":[],"payload":{"tag":"li","lines":"32,34"}}],"payload":{"tag":"li","lines":"27,34"}},{"content":"\n<p data-lines=\"34,35\"><strong>Scale</strong></p>","children":[{"content":"25 concurrent is trivial for API Gateway/Lambda/Bedrock/DynamoDB. No servers to size.","children":[],"payload":{"tag":"li","lines":"36,38"}}],"payload":{"tag":"li","lines":"34,38"}}],"payload":{"tag":"h2","lines":"4,5"}},{"content":"Cost model (&#x2248;1,000 users/month)","children":[{"content":"1 session per user &#x2192; <strong>1,000 sessions/month</strong>","children":[],"payload":{"tag":"li","lines":"44,45"}},{"content":"<strong>6 turns/session</strong>, ~<strong>1,000 input</strong> + <strong>600 output</strong> tokens per turn","children":[],"payload":{"tag":"li","lines":"45,46"}},{"content":"~<strong>2 API calls/turn</strong>, Lambda <strong>512 MB for 200 ms</strong>","children":[],"payload":{"tag":"li","lines":"46,47"}},{"content":"Dynamo: ~12 reads + 6 writes/session (&#x2264;1 KB items)","children":[],"payload":{"tag":"li","lines":"47,48"}},{"content":"Storage: ~<strong>3 MB uploads/session</strong> (to S3)","children":[],"payload":{"tag":"li","lines":"48,49"}},{"content":"Logs: ~2 KB per Lambda invoke","children":[],"payload":{"tag":"li","lines":"49,50"}},{"content":"Cognito MAUs: <strong>1,000</strong> (under free tier)","children":[],"payload":{"tag":"li","lines":"50,52"}}],"payload":{"tag":"h2","lines":"40,41"}},{"content":"Estimated monthly costs (1,000 users/month, ~25 concurrent)","children":[{"content":"<table data-lines=\"54,66\">\n<thead data-lines=\"54,55\">\n<tr data-lines=\"54,55\">\n<th>Service</th>\n<th>How it&#x2019;s calculated</th>\n<th style=\"text-align:right\">Approx. USD</th>\n</tr>\n</thead>\n<tbody data-lines=\"56,66\">\n<tr data-lines=\"56,57\">\n<td><strong>Bedrock (LLM)</strong></td>\n<td>6.0M input tok &#xd7; &#x24;3/M + 3.6M output tok &#xd7; &#x24;15/M</td>\n<td style=\"text-align:right\"><strong>&#x24;72.00</strong></td>\n</tr>\n<tr data-lines=\"57,58\">\n<td><strong>Lambda</strong></td>\n<td>12k invokes; ~1,200 GB-s &#xd7; &#x24;0.0000166667 + req cost</td>\n<td style=\"text-align:right\">&#x24;0.02</td>\n</tr>\n<tr data-lines=\"58,59\">\n<td><strong>API Gateway (HTTP API)</strong></td>\n<td>12k requests &#xd7; &#x24;1/M</td>\n<td style=\"text-align:right\">&#x24;0.01</td>\n</tr>\n<tr data-lines=\"59,60\">\n<td><strong>DynamoDB (on-demand)</strong></td>\n<td>12k reads + 6k writes</td>\n<td style=\"text-align:right\">&#x24;0.01</td>\n</tr>\n<tr data-lines=\"60,61\">\n<td><strong>S3 (storage)</strong></td>\n<td>~2.93 GB &#xd7; &#x24;0.023/GB</td>\n<td style=\"text-align:right\">&#x24;0.07</td>\n</tr>\n<tr data-lines=\"61,62\">\n<td><strong>CloudWatch Logs</strong></td>\n<td>~0.023 GB &#xd7; &#x24;0.50/GB</td>\n<td style=\"text-align:right\">&#x24;0.01</td>\n</tr>\n<tr data-lines=\"62,63\">\n<td><strong>Cognito (Essentials)</strong></td>\n<td>1,000 MAU (&#x2264;10k free)</td>\n<td style=\"text-align:right\">&#x24;0.00</td>\n</tr>\n<tr data-lines=\"63,64\">\n<td><strong>Simli (avatar)</strong></td>\n<td>Fixed subscription</td>\n<td style=\"text-align:right\"><strong>&#x24;100.00</strong></td>\n</tr>\n<tr data-lines=\"64,65\">\n<td><strong>ElevenLabs (TTS)</strong></td>\n<td>Fixed subscription</td>\n<td style=\"text-align:right\"><strong>&#x24;50.00</strong></td>\n</tr>\n<tr data-lines=\"65,66\">\n<td><strong>Subtotal</strong></td>\n<td>AWS + 3rd party</td>\n<td style=\"text-align:right\"><strong>&#x24;222.12</strong></td>\n</tr>\n</tbody>\n</table>","children":[],"payload":{"tag":"table","lines":"54,66"}}],"payload":{"tag":"h2","lines":"52,53"}},{"content":"<strong>Total estimated monthly cost</strong>: <strong>~&#x24;222</strong> at this scale","children":[],"payload":{"tag":"h2","lines":"69,70"}}],"payload":{"tag":"h1","lines":"2,3"}},{})</script>
+</body>
+</html>
